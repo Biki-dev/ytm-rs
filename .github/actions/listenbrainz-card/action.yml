@@ -1,0 +1,28 @@
+name: Aeri ListenBrainz profile card
+description: Generate a README-friendly SVG from a public ListenBrainz profile.
+inputs:
+  listenbrainz-user:
+    description: Public ListenBrainz username.
+    required: true
+  output:
+    description: Path for the generated SVG, relative to the repository root.
+    required: false
+    default: aeri-listening.svg
+  api-root:
+    description: ListenBrainz-compatible API root.
+    required: false
+    default: https://api.listenbrainz.org/1
+runs:
+  using: composite
+  steps:
+    - name: Generate listening card
+      shell: bash
+      env:
+        LISTENBRAINZ_USER: ${{ inputs.listenbrainz-user }}
+        OUTPUT: ${{ inputs.output }}
+        API_ROOT: ${{ inputs.api-root }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/generate_card.py" \
+          --username "$LISTENBRAINZ_USER" \
+          --output "$OUTPUT" \
+          --api-root "$API_ROOT"
